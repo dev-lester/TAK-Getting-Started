@@ -1,4 +1,4 @@
-# ATAK, Off-grid comms, MANET Getting Started
+# ATAK | MESHTASTIC | MANET | | Off-grid comms Getting Started
 
 ### What is ATAK?: Originally developed for military use to share geospatial data in real-time. It provides a shared map for team members, similar to a mini-map in gaming.
 
