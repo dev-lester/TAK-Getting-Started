@@ -120,3 +120,287 @@
 - Free for civilians;
 - Learning curve worth the effort: endless customization and professional applications
 - Works best with preparation and practice
+
+---
+
+# Getting Started with Meshtastic and ATAK
+
+## Overview
+
+This guide walks through setting up a basic off-grid situational awareness system using **Meshtastic** and the **ATAK (Android Team Awareness Kit) Meshtastic Plugin**.
+
+The combination allows you to:
+
+- Send text messages without cellular or internet connectivity
+- Share GPS locations between team members
+- Display friendly forces on ATAK maps
+
+## What You'll Need
+
+### Hardware
+
+- Meshtastic-compatible LoRa device
+  - LilyGO T-Beam
+  - Heltec V3
+  - RAK Wireless WisBlock
+
+- Android phone or tablet
+- GPS-enabled device (usually built into your phone)
+
+### Software
+
+- Meshtastic App (Download Google Playstore)
+- ATAK-CIV
+- Meshtastic ATAK Plugin https://github.com/meshtastic/ATAK-Plugin/releases
+
+---
+
+## Architecture
+
+```text
++--------------------+
+|       ATAK         |
+|  (Android Device)  |
++---------+----------+
+          |
+          | Plugin
+          |
++---------v----------+
+| Meshtastic Plugin  |
++---------+----------+
+          |
+          | Bluetooth
+          |
++---------v----------+
+|  LoRa Radio Node   |
+|   (Meshtastic)     |
++---------+----------+
+          |
+          | LoRa RF
+          |
++---------v----------+
+| Other Mesh Nodes   |
++--------------------+
+```
+
+---
+
+## Step 1 - Flash Meshtastic Firmware
+
+Download the latest firmware:
+
+https://meshtastic.org/docs/getting-started/
+
+Flash your device using:
+
+- Web Flasher
+- CLI
+- Device-specific flashing tools
+
+![MESHTASTIC ATAK PLUGIN](/assets/img/webflasher1.jpg)
+![MESHTASTIC ATAK PLUGIN](/assets/img/webflasher2.jpg)
+![MESHTASTIC ATAK PLUGIN](/assets/img/webflasher3.jpg)
+![MESHTASTIC ATAK PLUGIN](/assets/img/webflasher4.jpg)
+
+After flashing:
+
+1. Power on the device
+2. Open the Meshtastic App
+3. Pair using Bluetooth
+4. Verify the node appears online
+
+---
+
+## Step 2 - Configure Your Node
+
+Recommended settings:
+
+### Set Your Node Name
+
+1. Go to Settings → User
+2. Change "Long Name" to something descriptive (e.g., "John Cag Node")
+3. Set a "Short Name" (3-4 characters, displayed on small screens like "JOHN")
+
+### Configure GPS (if your device has GPS)
+
+1. Go to Settings → Position
+   Enable "GPS Enabled"
+   Set broadcast interval (default is 900 seconds/15 minutes)
+   Wait a few minutes for the GPS to get a fix (may take 15-20 minutes on first use, especially indoors)
+
+### LoRa
+
+Choose settings appropriate for your use case.
+
+Example:
+
+```text
+Region: PH
+Preset: Medium Fast
+```
+
+### Device
+
+```text
+Role: TAK
+```
+
+### Creating Private Channels
+
+The default "LongFast" channel is public and can be read by anyone. For private communications:
+
+1. Go to Settings → Channels
+2. Tap "+" to create a new channel
+3. Give it a name (e.g., "OP Apex")
+4. Set a Pre-Shared Key (PSK) or let Meshtastic generate a random one
+5. Share the channel QR code with others to join
+
+---
+
+## Step 3 - Install ATAK
+
+Install ATAK-CIV on your Android device.
+
+Verify:
+
+- Allow permissions
+- GPS works
+- Maps load correctly
+- ATAK launches successfully
+
+---
+
+## Step 4 - Download Meshtastic ATAK Plugin
+
+Install the Meshtastic ATAK Plugin.
+
+![MESHTASTIC ATAK PLUGIN](/assets/img/meshtastic-atak-plugin.jpg)
+
+The plugin acts as a bridge between:
+
+```text
+ATAK <-> Meshtastic Network
+```
+
+Functions include:
+
+- Position Location Information
+- Messaging
+- Team awareness
+- Mesh network integration
+
+---
+
+## Step 5 - Connect ATAK to Meshtastic
+
+1. Pair the LoRa device in the Meshtastic App.
+2. Open ATAK.
+3. Open the Meshtastic Plugin.
+4. Select your Bluetooth-connected node.
+
+Verify:
+
+```text
+Plugin Status: Connected (you will see a meshtastic icon bottom left)
+```
+
+---
+
+## Step 6 - Configure Position Reporting
+
+Inside ATAK:
+
+```text
+Settings
+  -> MENU > Settings > Tool P. > Specific Tool P.
+      -> Meshtastic Preference.
+
+      - Meshtastic Channel Index > User dependable (set in encrypted channel default 0)
+      - Show Meshtastic Devices (Display all nodes as markerson the map)
+      - Relay to Server > ON
+      - Relay from Server > ON
+      - Use Meshtastic GPS as External GPS > ON (if gps available in your meshtastic device)
+      - Reporting rate > 30sec | 1min
+      - Meshtastic hop limit > Default is 3
+      - Other settings are OFF
+
+```
+
+Recommended:
+
+```text
+Position Update Interval:
+30s - 60s
+```
+
+Longer intervals conserve battery and airtime.
+
+## Limitations
+
+Meshtastic uses LoRa.
+
+Trade-offs:
+
+| Advantage  | Limitation                   |
+| ---------- | ---------------------------- |
+| Long Range | Low Bandwidth                |
+| Low Power  | Slow Data Rate               |
+| Off-grid   | Limited ATAK Data Throughput |
+
+Meshtastic is excellent for:
+
+- Location sharing
+- Short messages
+- Basic team awareness
+
+It is NOT suitable for:
+
+- Video
+- Voice
+- Large file transfers
+
+---
+
+### Elevate Antennas
+
+Higher antennas generally improve coverage.
+
+### Minimize Chat Traffic
+
+LoRa airtime is limited.
+
+Avoid:
+
+- Excessive messaging
+- Frequent location updates
+- Large payloads
+
+### Test Before Deployment
+
+Always perform:
+
+- Radio checks
+- Position checks
+- ATAK integration checks
+
+before field operations.
+
+---
+
+## Troubleshooting
+
+### Node Not Connecting
+
+Check:
+
+- Bluetooth enabled
+- Meshtastic App connected
+- Firmware version compatibility
+
+### Messages Not Passing
+
+Check:
+
+- Same channel configuration
+- Same region setting
+- Antenna installed correctly
